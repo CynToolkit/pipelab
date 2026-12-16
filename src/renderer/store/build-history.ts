@@ -1,23 +1,12 @@
-import { defineStore, storeToRefs } from 'pinia'
+import { defineStore } from 'pinia'
 import { ref, computed, readonly } from 'vue'
 import { useLogger } from '@@/logger'
-import { useAuth } from './auth'
 import { useAPI } from '@renderer/composables/api'
-import type {
-  BuildHistoryEntry,
-  BuildHistoryQuery,
-  BuildHistoryResponse,
-  SubscriptionError
-} from '@@/build-history'
-import { isSubscriptionError, SubscriptionRequiredError } from '@@/subscription-errors'
+import type { BuildHistoryEntry, BuildHistoryQuery, BuildHistoryResponse } from '@@/build-history'
 
 export const useBuildHistory = defineStore('build-history', () => {
   const api = useAPI()
   const logger = useLogger()
-  const authStore = useAuth()
-
-  const {} = authStore
-  const { hasBuildHistoryBenefit } = storeToRefs(authStore)
 
   const isRefreshingHistory = ref(false)
 
@@ -111,7 +100,6 @@ export const useBuildHistory = defineStore('build-history', () => {
   // Computed
   const hasEntries = computed(() => entries.value.length > 0)
   const totalEntries = computed(() => entries.value.length)
-  const canUseHistory = computed(() => hasBuildHistoryBenefit.value)
 
   const setError = (errorMessage: string) => {
     error.value = errorMessage
@@ -126,12 +114,6 @@ export const useBuildHistory = defineStore('build-history', () => {
   const loadEntries = async (query?: BuildHistoryQuery): Promise<void> => {
     console.trace('query', query)
     isLoading.value = true
-
-    // Check authorization before attempting to load
-    if (!canUseHistory.value) {
-      isLoading.value = false
-      return
-    }
 
     try {
       const response = await buildHistoryAPI.getAll(query)
@@ -157,12 +139,6 @@ export const useBuildHistory = defineStore('build-history', () => {
   const loadEntry = async (id: string): Promise<BuildHistoryEntry | undefined> => {
     isLoading.value = true
 
-    // Check authorization before attempting to load
-    if (!canUseHistory.value) {
-      isLoading.value = false
-      return undefined
-    }
-
     try {
       const entry = await buildHistoryAPI.get(id)
       if (entry) {
@@ -185,12 +161,6 @@ export const useBuildHistory = defineStore('build-history', () => {
 
   const saveEntry = async (entry: BuildHistoryEntry): Promise<void> => {
     isLoading.value = true
-
-    // Check authorization before attempting to save
-    if (!canUseHistory.value) {
-      isLoading.value = false
-      return
-    }
 
     try {
       await buildHistoryAPI.save(entry)
@@ -219,12 +189,6 @@ export const useBuildHistory = defineStore('build-history', () => {
   const updateEntry = async (id: string, updates: Partial<BuildHistoryEntry>): Promise<void> => {
     isLoading.value = true
 
-    // Check authorization before attempting to update
-    if (!canUseHistory.value) {
-      isLoading.value = false
-      return
-    }
-
     try {
       await buildHistoryAPI.update(id, updates)
 
@@ -250,12 +214,6 @@ export const useBuildHistory = defineStore('build-history', () => {
 
   const deleteEntry = async (id: string): Promise<void> => {
     isLoading.value = true
-
-    // Check authorization before attempting to delete
-    if (!canUseHistory.value) {
-      isLoading.value = false
-      return
-    }
 
     try {
       await buildHistoryAPI.delete(id)
@@ -283,12 +241,6 @@ export const useBuildHistory = defineStore('build-history', () => {
   const clearHistory = async (): Promise<void> => {
     isLoading.value = true
 
-    // Check authorization before attempting to clear
-    if (!canUseHistory.value) {
-      isLoading.value = false
-      return
-    }
-
     try {
       await buildHistoryAPI.clear()
       entries.value = []
@@ -304,11 +256,6 @@ export const useBuildHistory = defineStore('build-history', () => {
   }
 
   const refreshStorageInfo = async (): Promise<void> => {
-    // Check authorization before attempting to get storage info
-    if (!canUseHistory.value) {
-      return
-    }
-
     try {
       storageInfo.value = await buildHistoryAPI.getStorageInfo()
     } catch (err) {
@@ -344,7 +291,6 @@ export const useBuildHistory = defineStore('build-history', () => {
     // Computed
     hasEntries,
     totalEntries,
-    canUseHistory,
 
     // Pipeline filtering
     currentPipelineId: readonly(currentPipelineId),

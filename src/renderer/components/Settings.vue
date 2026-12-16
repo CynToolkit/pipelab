@@ -5,7 +5,6 @@
         <Tab value="0">{{ t('settings.tabs.general') }}</Tab>
         <Tab value="1">{{ t('settings.tabs.integrations') }}</Tab>
         <Tab value="2">{{ t('settings.tabs.advanced') }}</Tab>
-        <Tab v-if="user" value="3">{{ t('settings.tabs.billing') }}</Tab>
       </TabList>
       <TabPanels>
         <!-- General Tab -->
@@ -182,50 +181,6 @@
             </div>
           </div>
         </TabPanel>
-
-        <!-- Billing Tab -->
-        <TabPanel value="3">
-          <template v-for="subscription in subscriptions" :key="subscription.id">
-            <div v-if="subscription.status === 'active'" :key="subscription.id">
-              <Card class="subscription">
-                <template #title>{{ subscription.product.name }}</template>
-                <template #content>
-                  <div class="subscription-details">
-                    <div class="subscription-price">
-                      <span class="currency">{{ subscription.currency }}</span>
-                      {{ (subscription.amount / 100).toFixed(2) }} /
-                      {{ subscription.recurringInterval }}
-                    </div>
-                    <div class="subscription-dates">
-                      <div class="subscription-date-item">
-                        <span class="date-label">{{ $t('settings.start-date') }}</span>
-                        <span class="date-value">{{
-                          format(subscription.currentPeriodStart, 'MMM dd, yyyy')
-                        }}</span>
-                      </div>
-                      <div class="subscription-date-item">
-                        <span class="date-label">{{ $t('settings.renewal-date') }}</span>
-                        <span class="date-value">{{
-                          format(subscription.currentPeriodEnd, 'MMM dd, yyyy')
-                        }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </template>
-              </Card>
-            </div>
-          </template>
-
-          <Button
-            v-if="subscriptions.length > 0"
-            class="btn manage-subscription-btn"
-            :loading="isBillingPortalUrlLoading"
-            @click="openBillingPortal"
-          >
-            {{ $t('settings.manage-subscription') }}
-          </Button>
-          <UpgradeDialog v-if="subscriptions.length === 0" />
-        </TabPanel>
       </TabPanels>
     </Tabs>
   </div>
@@ -235,20 +190,15 @@
 import Tabs from 'primevue/tabs'
 import TabList from 'primevue/tablist'
 import Tab from 'primevue/tab'
-import Card from 'primevue/card'
 import TabPanels from 'primevue/tabpanels'
 import TabPanel from 'primevue/tabpanel'
 import { computed, ref } from 'vue'
 import { useAppSettings } from '@renderer/store/settings'
 import { storeToRefs } from 'pinia'
 import Button from 'primevue/button'
-import { supabase } from '@@/supabase'
-import { useAuth } from '@renderer/store/auth'
 import { useBuildHistory } from '../store/build-history'
-import UpgradeDialog from '@renderer/components/UpgradeDialog.vue'
 import { useAPI } from '@renderer/composables/api'
 
-import { format } from 'date-fns'
 import { useI18n } from 'vue-i18n'
 import { Locales, MessageSchema } from '@@/i18n-utils'
 import { watch } from 'vue'
@@ -261,13 +211,10 @@ const { t, locale } = useI18n<
 >()
 
 const appSettings = useAppSettings()
-const authStore = useAuth()
 const buildHistoryStore = useBuildHistory()
 const api = useAPI()
 
 const { settings: settingsRef } = storeToRefs(appSettings)
-const { subscriptions, user } = storeToRefs(authStore)
-const { canUseHistory, storageInfo } = storeToRefs(buildHistoryStore)
 
 const currentLocale = computed({
   get: () => (settingsRef.value?.locale as string) || 'en-US',
@@ -364,20 +311,6 @@ const resetCacheFolder = async () => {
   }
 }
 
-const isBillingPortalUrlLoading = ref(false)
-
-const openBillingPortal = async () => {
-  isBillingPortalUrlLoading.value = true
-  try {
-    const result = await supabase().functions.invoke('customer-portal')
-    console.log('result', result)
-    window.open(result.data.customerPortal)
-  } catch (error) {
-    console.error('Error opening billing portal:', error)
-  }
-  isBillingPortalUrlLoading.value = false
-}
-
 const formatDate = (timestamp: number): string => {
   return new Date(timestamp).toLocaleDateString()
 }
@@ -446,49 +379,6 @@ const restartTour = (tourId: 'dashboard' | 'editor') => {
   .btn {
     margin-right: 0.5rem;
   }
-}
-
-.subscription-details {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-
-  .subscription-price {
-    font-size: 1.1rem;
-    font-weight: 600;
-
-    .currency {
-      text-transform: uppercase;
-      margin-right: 0.25rem;
-    }
-  }
-
-  .subscription-dates {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.9rem;
-
-    .subscription-date-item {
-      display: flex;
-      justify-content: space-between;
-
-      .date-label {
-        font-weight: 500;
-        color: #666;
-      }
-
-      .date-value {
-        font-weight: 600;
-        color: #333;
-      }
-    }
-  }
-}
-
-.manage-subscription-btn {
-  margin-top: 1rem;
-  width: 100%;
 }
 
 .storage-info {

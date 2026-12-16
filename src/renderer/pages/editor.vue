@@ -61,7 +61,6 @@
             </div>
             <div class="right">
               <Button
-                v-if="hasBuildHistoryBenefit"
                 outlined
                 :label="t('editor.view-history')"
                 :disabled="isRunning"
@@ -316,7 +315,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, inject, reactive, ref, watch, onMounted } from 'vue'
+import { computed, reactive, ref, watch, onMounted } from 'vue'
 import Accordion from 'primevue/accordion'
 import AccordionPanel from 'primevue/accordionpanel'
 import AccordionHeader from 'primevue/accordionheader'
@@ -345,7 +344,6 @@ import { debounce, watchThrottled } from '@vueuse/core'
 import { stripHtml } from 'string-strip-html'
 import posthog from 'posthog-js'
 import Layout from '@renderer/components/Layout.vue'
-import { useAuth } from '@renderer/store/auth'
 import type { ValueOf } from 'type-fest'
 import ParamEditor from '@renderer/components/nodes/ParamEditor.vue'
 import { useI18n } from 'vue-i18n'
@@ -358,7 +356,6 @@ import { useAppSettings } from '@renderer/store/settings'
 type Param = ValueOf<BlockAction['params']>
 
 const router = useRouter()
-const openUpgradeDialog = inject('openUpgradeDialog') as () => void
 
 const api = useAPI()
 
@@ -402,9 +399,6 @@ const { t } = useI18n()
 const filesStore = useFiles()
 const { files } = storeToRefs(filesStore)
 const { update } = filesStore
-
-const authStore = useAuth()
-const { isLoggedIn, hasBuildHistoryBenefit } = storeToRefs(authStore)
 
 const { startTour: triggerTour, isCompleted } = useTour('editor')
 
@@ -530,14 +524,6 @@ const cancel = async () => {
 }
 
 const run = async () => {
-  if (!isLoggedIn.value && authStore.hasLoginProvider) {
-    authStore.displayAuthModal(
-      t('editor.welcome-back'),
-      t('editor.please-log-in-to-run-a-scenario')
-    )
-    return
-  }
-
   posthog.capture('run_started')
 
   setIsRunning(true)
@@ -702,11 +688,6 @@ const onCloseRequest = async () => {
 }
 
 const navigateToBuildHistory = async () => {
-  if (!authStore.hasBuildHistoryBenefit) {
-    openUpgradeDialog()
-    return
-  }
-
   showBuildHistoryDialog.value = true
 }
 

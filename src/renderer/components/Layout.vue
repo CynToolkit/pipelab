@@ -13,237 +13,13 @@
       <slot></slot>
     </div>
     <div class="footer">
-      <div>
-        <UpgradeNowButton v-if="!isLoadingSubscriptions" @open-upgrade-dialog="openUpgradeDialog" />
-      </div>
+      <div></div>
 
       <div class="footer-info">
         <div class="update-status">{{ updateStatusText }}</div>
         <div class="version-text">{{ appVersion }}</div>
       </div>
     </div>
-
-    <Dialog
-      v-model:visible="isAuthModalVisible"
-      modal
-      :style="{ width: '30vw' }"
-      :breakpoints="{ '1199px': '75vw', '575px': '90vw' }"
-    >
-      <template #header>
-        <div class="flex flex-column w-full">
-          <p class="text-xl text-center">
-            {{
-              authModalTitle
-                ? authModalTitle
-                : type === 'login'
-                  ? 'Login'
-                  : type === 'register'
-                    ? 'Register'
-                    : 'Forgot Password'
-            }}
-          </p>
-          <p class="text-center">{{ authModalSubTitle }}</p>
-        </div>
-      </template>
-
-      <div v-if="type === 'login'" class="login">
-        <div class="grid justify-content-center">
-          <div class="col-12 xl:col-6 w-full">
-            <div class="h-full w-full">
-              <!-- @vue-expect-error -->
-              <form @submit.prevent="handleSubmit">
-                <div class="w-full md:w-10 mx-auto">
-                  <InputText
-                    id="mail"
-                    v-model="emailModel"
-                    v-bind="emailProps"
-                    type="text"
-                    :class="{
-                      'w-full': true
-                    }"
-                    placeholder="Email"
-                    :invalid="!!errors.email"
-                  />
-                  <small v-if="errors.email" id="username-help">
-                    {{ errors.email }}
-                  </small>
-
-                  <div class="mb-2"></div>
-
-                  <Password
-                    id="password1"
-                    v-model="passwordModel"
-                    v-bind="passwordProps"
-                    placeholder="Password"
-                    :toggle-mask="true"
-                    :feedback="false"
-                    :invalid="!!errors.password"
-                    :class="{
-                      'w-full': true
-                    }"
-                    input-class="w-full"
-                  >
-                  </Password>
-
-                  <small v-if="errors.password" class="p-error">
-                    {{ errors.password }}
-                  </small>
-
-                  <div class="mb-2"></div>
-
-                  <div class="flex align-items-center justify-content-between mb-5">
-                    <Button text @click="type = 'forgot-password'"> Forgot password? </Button>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    label="Sign In"
-                    color="primary"
-                    class="w-full p-3 text-lg mb-2"
-                    :loading="isAuthenticating"
-                    @click="onSubmit"
-                  />
-                  <Button
-                    text
-                    label="Don't have an account?"
-                    class="w-full p-3 text-lg"
-                    @click="type = 'register'"
-                  />
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div v-if="type === 'register'" class="login">
-        <div class="grid justify-content-center">
-          <div class="col-12 xl:col-6 w-full">
-            <div class="h-full w-full">
-              <!-- @vue-expect-error -->
-              <form @submit.prevent="handleSubmit">
-                <div class="w-full md:w-10 mx-auto">
-                  <InputText
-                    id="mail"
-                    v-model="emailModel"
-                    v-bind="emailProps"
-                    type="text"
-                    :class="{
-                      'w-full': true
-                    }"
-                    placeholder="Email"
-                    :invalid="!!errors.email"
-                  />
-                  <small v-if="errors.email" id="username-help">
-                    {{ errors.email }}
-                  </small>
-
-                  <div class="mb-2"></div>
-
-                  <Password
-                    id="password1"
-                    v-model="passwordModel"
-                    v-bind="passwordProps"
-                    placeholder="Password"
-                    :toggle-mask="true"
-                    :invalid="!!errors.password"
-                    :class="{
-                      'w-full': true
-                    }"
-                    input-class="w-full"
-                  >
-                    <template #header>
-                      <div class="text-lg font-bold mb-3">Pick a password</div>
-                    </template>
-
-                    <!-- @vue-expect-error -->
-                    <template #footer="sp">
-                      <!-- @vue-expect-error -->
-                      {{ sp.level }}
-                      <Divider />
-                      <ul class="pl-2 ml-2 mt-0 line-height-3">
-                        <li>At least one lowercase</li>
-                        <li>At least one uppercase</li>
-                        <li>At leaset one numeric</li>
-                        <li>Minimum 10 characters</li>
-                      </ul>
-                    </template>
-                  </Password>
-
-                  <small v-if="errors.password" class="p-error">
-                    {{ errors.password }}
-                  </small>
-
-                  <div class="mb-2"></div>
-
-                  <div class="flex align-items-center justify-content-between mb-5">
-                    <Button text @click="type = 'forgot-password'"> Forgot password? </Button>
-                  </div>
-
-                  <Button
-                    type="submit"
-                    label="Sign Up"
-                    color="primary"
-                    class="w-full p-3 text-lg mb-2"
-                    :loading="authState === 'LOADING'"
-                    @click="onSubmit"
-                  />
-                  <Button
-                    text
-                    label="Already have an account?"
-                    class="w-full p-3 text-lg"
-                    @click="type = 'login'"
-                  />
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div v-if="type === 'forgot-password'" class="login">
-        <div class="grid justify-content-center">
-          <div class="col-12 xl:col-6 w-full">
-            <div class="h-full w-full">
-              <!-- @vue-expect-error -->
-              <form @submit.prevent="handleSubmit">
-                <div class="w-full md:w-10 mx-auto">
-                  <InputText
-                    id="reset-mail"
-                    v-model="emailModel"
-                    v-bind="emailProps"
-                    type="text"
-                    :class="{
-                      'w-full': true
-                    }"
-                    placeholder="Email"
-                    :invalid="!!errors.email"
-                  />
-                  <small v-if="errors.email" id="reset-mail-help">
-                    {{ errors.email }}
-                  </small>
-
-                  <div class="mb-2"></div>
-
-                  <Button
-                    type="submit"
-                    label="Send Reset Email"
-                    color="primary"
-                    class="w-full p-3 text-lg mb-2"
-                    :loading="authState === 'LOADING'"
-                    @click="onSubmit"
-                  />
-                  <Button
-                    text
-                    label="Back to Login"
-                    class="w-full p-3 text-lg"
-                    @click="type = 'login'"
-                  />
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Dialog>
 
     <Dialog
       v-model:visible="isSettingsModalVisible"
@@ -263,29 +39,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject } from 'vue'
-import { useAuth } from '@renderer/store/auth'
+import { ref, computed } from 'vue'
 import { MenuItem } from 'primevue/menuitem'
-import { useLogger } from '@@/logger'
 import Settings from '@renderer/components/Settings.vue'
-import UpgradeNowButton from '@renderer/components/UpgradeNowButton.vue'
-import { useToast } from 'primevue/usetoast'
 import Menu from 'primevue/menu'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import { UpdateStatus } from '@main/api'
-import { email, minLength, nonEmpty, object, pipe, regex, string } from 'valibot'
-import { toTypedSchema } from '@vee-validate/valibot'
 import posthog from 'posthog-js'
-import { storeToRefs } from 'pinia'
 import { handle } from '@renderer/composables/handlers'
-import { useForm } from 'vee-validate'
 import { useRoute } from 'vue-router'
 
-const { logger } = useLogger()
 const route = useRoute()
-
-const openUpgradeDialog = inject('openUpgradeDialog') as () => void
 
 const $menu = ref()
 
@@ -321,85 +86,10 @@ const toggleAccountMenu = (event: MouseEvent) => {
   $menu.value.toggle(event)
 }
 
-const type = ref<'login' | 'register' | 'forgot-password'>('login')
-
-const logout = async () => {
-  await auth.logout()
-}
-
-const auth = useAuth()
-const {
-  user,
-  authState,
-  isAuthModalVisible,
-  authModalTitle,
-  authModalSubTitle,
-  isLoadingSubscriptions,
-  isAuthenticating
-} = storeToRefs(auth)
 const isSettingsModalVisible = ref(false)
 
 const accountMenuItems = computed(() => {
-  const items: MenuItem[] = []
-
-  if (user.value) {
-    items.push(
-      {
-        label: user.value.email,
-        icon: 'mdi mdi-email',
-        disabled: true
-      },
-      {
-        label: 'Profile',
-        icon: 'mdi mdi-account',
-        disabled: true
-      },
-      {
-        label: 'Team',
-        icon: 'mdi mdi-account-multiple',
-        disabled: true
-      },
-      {
-        separator: true
-      },
-      {
-        label: 'Logout',
-        icon: 'mdi mdi-logout',
-        disabled: false,
-        command: async () => {
-          await logout()
-        }
-      }
-    )
-  } else if (auth.hasLoginProvider) {
-    items.push({
-      label: 'Login / Register',
-      icon: 'mdi mdi-account',
-      command: () => {
-        auth.displayAuthModal()
-      }
-    } satisfies MenuItem)
-  }
-
-  items.push(
-    {
-      separator: true
-    },
-    {
-      label: appVersion.value,
-      icon: 'mdi mdi-information'
-    }
-  )
-
   const result = [
-    {
-      label: 'Account',
-      icon: 'mdi mdi-account',
-      items
-    },
-    {
-      separator: true
-    },
     {
       label: 'Settings',
       icon: 'mdi mdi-cog',
@@ -408,6 +98,13 @@ const accountMenuItems = computed(() => {
         console.log('Settings')
         isSettingsModalVisible.value = true
       }
+    },
+    {
+      separator: true
+    },
+    {
+      label: appVersion.value,
+      icon: 'mdi mdi-information'
     }
   ] satisfies MenuItem
 
@@ -420,107 +117,6 @@ handle('update:set-status', async (event, { value }) => {
 
   updateStatus.value = value.status
 })
-
-const schema = toTypedSchema(
-  object({
-    email: pipe(
-      string('An email adress is required'),
-      nonEmpty('Email is required'),
-      email('Invalid email')
-    ),
-    password: pipe(
-      string('A password is required'),
-      minLength(10, 'Password must be at least 10 characters long'),
-      regex(/[a-z]/, 'Password must contain at least one lowercase letter'),
-      regex(/[A-Z]/, 'Password must contain at least one uppercase letter'),
-      regex(/[0-9]/, 'Password must contain at least one number'),
-      regex(/[!@#$%^&*()_+-=[\]{};':"|<>?,./`~.]/, 'Password must contain at least one symbol')
-    )
-  })
-)
-
-const { defineField, handleSubmit, errors } = useForm({
-  validationSchema: schema
-})
-
-const [emailModel, emailProps] = defineField('email')
-const [passwordModel, passwordProps] = defineField('password')
-
-const onSuccess = async (values: any) => {
-  try {
-    if (type.value === 'register') {
-      const { error } = await auth.register(values.email, values.password)
-      if (error) {
-        console.log('error', error)
-        toast.add({
-          severity: 'error',
-          summary: 'Failed to register',
-          detail: error.message,
-          life: 3000
-        })
-      } else {
-        isAuthModalVisible.value = false
-        toast.add({
-          severity: 'success',
-          summary: 'Sucessfully registered',
-          detail: 'A confirmation e-mail has been sent',
-          life: 3000
-        })
-      }
-    } else if (type.value === 'forgot-password') {
-      const { error } = await auth.resetPassword(values.email)
-      if (error) {
-        console.log('error', error)
-        toast.add({
-          severity: 'error',
-          summary: 'Failed to send reset email',
-          detail: error.message,
-          life: 3000
-        })
-      } else {
-        type.value = 'login'
-        toast.add({
-          severity: 'success',
-          summary: 'Reset email sent',
-          detail: "If an account with that email exists, we've sent you a password reset link.",
-          life: 5000
-        })
-      }
-    } else {
-      const { error } = await auth.login(values.email, values.password)
-      if (error) {
-        console.log('error', error)
-        toast.add({
-          severity: 'error',
-          summary: 'Failed to login',
-          detail: error.message,
-          life: 3000
-        })
-      } else {
-        isAuthModalVisible.value = false
-        toast.add({
-          severity: 'success',
-          summary: 'Sucessfully logged in',
-          detail: 'Welcome back!',
-          life: 3000
-        })
-      }
-    }
-  } catch (error) {
-    console.log('error', error)
-    toast.add({ severity: 'info', summary: 'Info', detail: error, life: 3000 })
-  }
-}
-
-const toast = useToast()
-
-function onInvalidSubmit({ values, errors, results }: any) {
-  logger().info({ values }) // current form values
-  logger().info({ errors }) // a map of field names and their first error message
-  logger().info({ results }) // a detailed map of field names and their validation results
-}
-
-const onSubmit = handleSubmit(onSuccess, onInvalidSubmit)
 </script>
 
 <style lang="scss" scoped>

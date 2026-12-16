@@ -7,7 +7,7 @@
     </div>
 
     <!-- Error State -->
-    <div v-else-if="error && !hasSubscriptionError" class="error-state">
+    <div v-else-if="error" class="error-state">
       <i class="pi pi-exclamation-triangle"></i>
       <div class="error-content">
         <h4>Failed to Load Build History</h4>
@@ -129,16 +129,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject } from 'vue'
+import { ref, computed } from 'vue'
 import type { BuildHistoryEntry } from '@@/build-history'
 import BuildHistoryItem from './BuildHistoryItem.vue'
-import { useAuth } from '../store/auth'
 
 interface Props {
   entries: BuildHistoryEntry[]
   isLoading?: boolean
   error?: string
-  hasSubscriptionError?: boolean
   totalCount?: number
   canDelete?: boolean
   canStartBuild?: boolean
@@ -157,7 +155,6 @@ interface Emits {
 const props = withDefaults(defineProps<Props>(), {
   isLoading: false,
   error: undefined,
-  hasSubscriptionError: false,
   totalCount: 0,
   canDelete: false,
   canStartBuild: false,
@@ -166,10 +163,6 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<Emits>()
-
-// Composables
-const authStore = useAuth()
-const openUpgradeDialog = inject('openUpgradeDialog') as () => void
 
 // Local state
 const viewMode = ref<'list' | 'grid'>('list')
@@ -195,10 +188,6 @@ const retryLoad = () => {
 }
 
 const startNewBuild = () => {
-  if (!authStore.hasBuildHistoryBenefit) {
-    openUpgradeDialog()
-    return
-  }
   emit('start-build')
 }
 
