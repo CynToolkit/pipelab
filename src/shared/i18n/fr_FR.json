@@ -14,8 +14,7 @@
       "general": "Général",
       "storage": "Stockage",
       "integrations": "Intégrations",
-      "advanced": "Avancé",
-      "billing": "Facturation"
+      "advanced": "Avancé"
     },
     "clearTempFolders": "Nettoyer automatiquement les fichiers temporaires",
     "clearTempFoldersDescription": "Lorsque cette option est activée, tous les fichiers temporaires créés lors de l'exécution du pipeline seront automatiquement supprimés une fois le pipeline terminé. Cela permet d'économiser de l'espace disque, mais vous devrez peut-être copier vous-même des artefacts pour les préserver.",
@@ -25,9 +24,6 @@
     "manage-where-the-app-stores-temporary-and-cache-files": "Manage where the app stores temporary and cache files.",
     "clear-cache": "Clear cache",
     "reset-to-default": "Reset to default",
-    "manage-subscription": "Manage Subscription",
-    "renewal-date": "Renewal Date",
-    "start-date": "Start Date:",
     "cache-cleared-successfully": "Cache cleared successfully",
     "failed-to-clear-cache-error-message": "Failed to clear cache: {0}",
     "failed-to-reset-cache-folder-error-message": "Failed to reset cache folder: {0}",
@@ -54,8 +50,6 @@
   },
   "editor": {
     "invalid-file-content": "Contenu du fichier invalide",
-    "welcome-back": "Bon retour parmi nous !",
-    "please-log-in-to-run-a-scenario": "Veuillez vous connecter pour exécuter un scénario",
     "execution-done": "Exécution terminée",
     "your-project-has-been-executed-successfully": "Votre projet a été exécuté avec succès",
     "execution-failed": "Échec de l'exécution",
@@ -67,7 +61,6 @@
   },
   "home": {
     "invalid-preset": "Préréglage non valide",
-    "store-project-on-the-cloud": "Enregistrer le projet en ligne",
     "cloud": "En ligne",
     "store-project-locally": "Enregistrer le projet localement",
     "local": "Local",
