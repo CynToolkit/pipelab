@@ -35,14 +35,6 @@ const routes: RouterOptions['routes'] = [
     }
   },
   {
-    path: '/billing',
-    name: 'Billing',
-    component: () => import('../pages/editor.vue'),
-    meta: {
-      title: t('headers.billing')
-    }
-  },
-  {
     path: '/team',
     name: 'Team',
     component: () => import('../pages/team.vue'),

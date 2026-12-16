@@ -1181,21 +1181,6 @@ onMounted(() => {
   background-color: rgba(0, 0, 0, 0.05);
 }
 
-.icon-container {
-  position: relative;
-  display: inline-block;
-}
-
-.crown-icon {
-  position: absolute;
-  top: 0.1em;
-  right: 0.1em;
-  font-size: 0.6em;
-  background-color: gold;
-  border-radius: 50%;
-  padding: 2px;
-}
-
 .main-layout {
   display: flex;
   flex-direction: row;
