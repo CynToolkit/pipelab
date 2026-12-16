@@ -57,9 +57,6 @@ importers:
       '@poki/cli':
         specifier: 0.1.16
         version: 0.1.16
-      '@polar-sh/sdk':
-        specifier: 0.34.8
-        version: 0.34.8(zod@3.23.8)
       '@primevue/themes':
         specifier: 4.1.1
         version: 4.1.1
@@ -69,9 +66,6 @@ importers:
       '@sentry/vue':
         specifier: 8.32.0
         version: 8.32.0(vue@3.5.13(typescript@5.8.3))
-      '@supabase/supabase-js':
-        specifier: 2.45.6
-        version: 2.45.6
       '@trpc/client':
         specifier: 10.45.2
         version: 10.45.2(@trpc/server@10.45.2)
@@ -87,15 +81,6 @@ importers:
       '@types/ws':
         specifier: 8.18.1
         version: 8.18.1
-      '@vee-validate/valibot':
-        specifier: 4.13.2
-        version: 4.13.2(vue@3.5.13(typescript@5.8.3))
-      '@vuelidate/core':
-        specifier: 2.0.3
-        version: 2.0.3(vue@3.5.13(typescript@5.8.3))
-      '@vuelidate/validators':
-        specifier: 2.0.4
-        version: 2.0.4(vue@3.5.13(typescript@5.8.3))
       '@vueuse/components':
         specifier: 11.1.0
         version: 11.1.0(vue@3.5.13(typescript@5.8.3))
@@ -255,9 +240,6 @@ importers:
       valibot:
         specifier: 0.42.1
         version: 0.42.1(typescript@5.8.3)
-      vee-validate:
-        specifier: 4.14.4
-        version: 4.14.4(vue@3.5.13(typescript@5.8.3))
       vue-dompurify-html:
         specifier: 5.1.0
         version: 5.1.0(vue@3.5.13(typescript@5.8.3))
