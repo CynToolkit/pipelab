@@ -8,14 +8,8 @@
     @update:visible="$emit('update:visible', false)"
   >
     <div class="build-history-dialog">
-      <!-- Loading state -->
-      <div v-if="true && authStore.isLoadingSubscriptions" class="loading-state">
-        <ProgressSpinner />
-        <p>Loading build history...</p>
-      </div>
-
-      <!-- Main Content (only show if authorized) -->
-      <div v-else-if="buildHistoryStore.canUseHistory" class="main-content">
+      <!-- Main Content -->
+      <div class="main-content">
         <!-- Build History List -->
         <BuildHistoryList
           :entries="buildHistoryStore.entries"
@@ -28,19 +22,6 @@
           @delete="onDeleteEntry"
           @start-build="onStartBuild"
         />
-      </div>
-
-      <!-- Unauthorized State -->
-      <div v-else class="unauthorized-state">
-        <div class="unauthorized-icon">
-          <i class="pi pi-lock"></i>
-        </div>
-        <h3>Premium Feature</h3>
-        <p>Build history tracking is available with a premium subscription.</p>
-        <div class="unauthorized-actions">
-          <Button label="Upgrade to Access" severity="primary" @click="openUpgradeDialog" />
-          <Button label="Close" severity="secondary" @click="$emit('update:visible', false)" />
-        </div>
       </div>
 
       <!-- Build Details Modal -->
@@ -76,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onUnmounted, onMounted, watch, inject } from 'vue'
+import { ref, computed, onUnmounted, onMounted, watch } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
 import { useBuildHistory } from '../store/build-history'
 import type { BuildHistoryEntry } from '@@/build-history'
@@ -84,7 +65,6 @@ import type { BuildHistoryEntry } from '@@/build-history'
 // Components
 import BuildHistoryList from './BuildHistoryList.vue'
 import BuildDetailsModal from './BuildDetailsModal.vue'
-import { useAuth } from '@renderer/store/auth'
 
 // Props
 interface Props {
@@ -105,8 +85,6 @@ const confirm = useConfirm()
 
 // Stores
 const buildHistoryStore = useBuildHistory()
-const authStore = useAuth()
-const openUpgradeDialog = inject('openUpgradeDialog') as () => void
 
 // Local state
 const selectedEntry = ref<BuildHistoryEntry | null>(null)
@@ -171,18 +149,15 @@ const onStartBuild = () => {
 
 // Helper function to load build history
 const loadBuildHistory = async (): Promise<void> => {
-  console.log('buildHistoryStore.canUseHistory', buildHistoryStore.canUseHistory)
-  if (buildHistoryStore.canUseHistory) {
-    try {
-      // Build query with current pipelineId
-      const query = {
-        pipelineId: props.pipelineId || undefined
-      }
-      console.log('query', query)
-      await buildHistoryStore.loadEntries(query)
-    } catch (error) {
-      console.error('Failed to load build history after auth change:', error)
+  try {
+    // Build query with current pipelineId
+    const query = {
+      pipelineId: props.pipelineId || undefined
     }
+    console.log('query', query)
+    await buildHistoryStore.loadEntries(query)
+  } catch (error) {
+    console.error('Failed to load build history:', error)
   }
 }
 
@@ -203,13 +178,6 @@ watch(
     }
   }
 )
-
-authStore.onSubscriptionChanged(async ({ subscriptions }) => {
-  // If user now has build history benefit, load entries
-  if (props.visible) {
-    loadBuildHistory()
-  }
-})
 
 onMounted(() => {
   if (props.visible) {
@@ -233,11 +201,6 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-.loading-state {
-  text-align: center;
-  padding: 2rem;
-}
-
 .main-content {
   display: flex;
   flex-direction: column;
@@ -245,35 +208,6 @@ onUnmounted(() => {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-}
-
-.unauthorized-state {
-  text-align: center;
-  padding: 4rem 2rem;
-  color: #6c757d;
-}
-
-.unauthorized-icon {
-  font-size: 4rem;
-  margin-bottom: 1.5rem;
-  opacity: 0.5;
-}
-
-.unauthorized-state h3 {
-  margin: 0 0 1rem 0;
-  color: #495057;
-  font-size: 1.5rem;
-}
-
-.unauthorized-state p {
-  margin: 0 0 2rem 0;
-  font-size: 1.1rem;
-}
-
-.unauthorized-actions {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
 }
 
 .export-dialog {
@@ -295,11 +229,6 @@ onUnmounted(() => {
 @media (max-width: 768px) {
   .build-history-dialog {
     padding: 0.5rem;
-  }
-
-  .unauthorized-actions {
-    flex-direction: column;
-    align-items: center;
   }
 }
 </style>

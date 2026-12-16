@@ -8,21 +8,12 @@
         </button>
         <div class="header-titles">
           <h2>Build History</h2>
-          <div class="status">
-            <span v-if="hasBuildHistoryBenefit" class="paid-user">✓ Premium Feature</span>
-            <span v-else class="free-user">⚠ Premium Feature Required</span>
-          </div>
         </div>
       </div>
     </div>
 
-    <!-- Auth Loading State -->
-    <div v-if="isAuthLoading" class="loading">
-      <p>Checking authentication...</p>
-    </div>
-
-    <!-- Build History Content (only show if authorized) -->
-    <div v-else-if="canAccessBuildHistory" class="build-history-content">
+    <!-- Build History Content -->
+    <div class="build-history-content">
       <!-- Loading State -->
       <div v-if="isLoading" class="loading">
         <p>Loading build history...</p>
@@ -65,46 +56,18 @@
         <p>Total Size: {{ formatSize(storageInfo.totalSize) }}</p>
       </div>
     </div>
-
-    <!-- Unauthorized State -->
-    <div v-else class="unauthorized">
-      <div class="unauthorized-icon">🔒</div>
-      <h3>Premium Feature</h3>
-      <p>Build history is available with a premium subscription.</p>
-      <button class="upgrade-btn" @click="showSubscriptionOptions">Upgrade to Access</button>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from 'vue'
 import { useBuildHistory } from '../renderer/store/build-history'
-import { useAuth } from '../renderer/store/auth'
 import { storeToRefs } from 'pinia'
 
 // Composables
 const buildHistoryStore = useBuildHistory()
-const authStore = useAuth()
-const openUpgradeDialog = inject('openUpgradeDialog') as () => void
-
-// Destructure auth store with storeToRefs for proper reactivity
-const { hasBuildHistoryBenefit } = storeToRefs(authStore)
 
 // Computed properties from build history store
 const { entries, isLoading, error, storageInfo, hasEntries } = storeToRefs(buildHistoryStore)
-
-// Computed properties from auth store (for internal use)
-
-// Auth-related computed properties (used in template)
-const isAuthLoading = computed(
-  () =>
-    authStore.authState === 'INITIALIZING' ||
-    authStore.authState === 'LOADING' ||
-    authStore.isAuthenticating ||
-    authStore.isLoadingSubscriptions
-)
-
-const canAccessBuildHistory = computed(() => hasBuildHistoryBenefit.value && !isAuthLoading.value)
 
 // Methods
 const formatDate = (timestamp: number): string => {
@@ -144,10 +107,6 @@ const retryLoad = async (): Promise<void> => {
   } catch (error) {
     console.error('Failed to retry loading build history:', error)
   }
-}
-
-const showSubscriptionOptions = (): void => {
-  openUpgradeDialog()
 }
 
 defineEmits<{
@@ -198,58 +157,6 @@ defineEmits<{
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.status {
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.9em;
-}
-
-.paid-user {
-  background-color: #d4edda;
-  color: #155724;
-}
-
-.free-user {
-  background-color: #fff3cd;
-  color: #856404;
-}
-
-.subscription-error {
-  display: flex;
-  align-items: center;
-  padding: 20px;
-  background-color: #f8d7da;
-  border: 1px solid #f5c6cb;
-  border-radius: 8px;
-  color: #721c24;
-}
-
-.error-icon {
-  font-size: 24px;
-  margin-right: 15px;
-}
-
-.error-content h3 {
-  margin: 0 0 10px 0;
-}
-
-.error-content p {
-  margin: 0 0 15px 0;
-}
-
-.upgrade-btn {
-  background-color: #007bff;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.upgrade-btn:hover {
-  background-color: #0056b3;
 }
 
 .build-history-content {
@@ -365,25 +272,5 @@ defineEmits<{
 
 .storage-info p {
   margin: 5px 0;
-}
-
-.unauthorized {
-  text-align: center;
-  padding: 60px 20px;
-  color: #666;
-}
-
-.unauthorized-icon {
-  font-size: 48px;
-  margin-bottom: 20px;
-}
-
-.unauthorized h3 {
-  margin: 0 0 15px 0;
-  color: #333;
-}
-
-.unauthorized p {
-  margin: 0 0 25px 0;
 }
 </style>

@@ -11,13 +11,7 @@
               Projects
             </div>
             <div class="flex gap-1">
-              <Button
-                id="tour-add-project"
-                v-tooltip.top="!hasMultipleProjectsBenefit ? $t('home.premium-feature') : undefined"
-                text
-                size="small"
-                @click="onCreateProjectClick"
-              >
+              <Button id="tour-add-project" text size="small" @click="onCreateProjectClick">
                 <i class="icon mdi mdi-plus fs-16"></i>
               </Button>
             </div>
@@ -242,23 +236,6 @@
                 <InputText v-model="newProjectName" class="w-full"> </InputText>
               </div>
 
-              <div v-if="false" class="field-checkbox mb-2 flex align-items-center">
-                <Checkbox
-                  v-model="isCloudProject"
-                  binary
-                  input-id="cloudProject"
-                  :disabled="!hasCloudSaveBenefit"
-                />
-                <label for="cloudProject" class="cursor-pointer ml-2 flex align-items-center">
-                  {{ $t('home.store-project-on-the-cloud') }}
-                  <i
-                    v-if="!hasCloudSaveBenefit"
-                    v-tooltip="$t('home.premium-feature')"
-                    class="mdi mdi-crown text-yellow-500 ml-2"
-                  ></i>
-                </label>
-              </div>
-
               <!-- Internal storage doesn't need path input -->
               <!-- <div v-if="newPipelineType && newPipelineType.value === 'local'" class="location">
                 <FileInput
@@ -373,7 +350,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watchEffect, inject, watch, onMounted } from 'vue'
+import { computed, ref, watchEffect, watch, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { storeToRefs } from 'pinia'
 import Menu from 'primevue/menu'
@@ -396,19 +373,17 @@ import { useAppStore } from '@renderer/store/app'
 import { useAppSettings } from '@renderer/store/settings'
 import Layout from '../components/Layout.vue'
 import { useI18n } from 'vue-i18n'
-import { useAuth } from '@renderer/store/auth'
 import BuildHistoryDialog from '@renderer/components/BuildHistoryDialog.vue'
 import Skeleton from 'primevue/skeleton'
 import ConfirmDialog from 'primevue/confirmdialog'
 import { useConfirm } from 'primevue/useconfirm'
 import { TreeNode } from 'primevue/treenode'
-import { SaveLocation, SaveLocationExternal, SaveLocationInternal } from '@@/save-location'
+import { SaveLocationExternal, SaveLocationInternal } from '@@/save-location'
 import { usePipeline } from '@renderer/composables/usePipeline'
 import { usePostHog } from '@renderer/composables/usePostHog'
 
 const router = useRouter()
 const api = useAPI()
-const openUpgradeDialog = inject('openUpgradeDialog') as () => void
 const confirm = useConfirm()
 const toast = useToast()
 const { posthog } = usePostHog()
@@ -600,10 +575,6 @@ watch(
 
 const newProjectName = ref('')
 
-const authStore = useAuth()
-const { hasCloudSaveBenefit, hasBuildHistoryBenefit, hasMultipleProjectsBenefit } =
-  storeToRefs(authStore)
-
 const projectMode = ref(hasSimplePipelines ? 'simple' : 'advanced')
 console.log('projectMode', projectMode.value)
 const isSimpleProjectCreation = computed(() => projectMode.value === 'simple')
@@ -642,8 +613,6 @@ watch(projectMode, (mode) => {
     }
   }
 })
-
-const isCloudProject = ref(false)
 
 const newProjectPreset = ref<string>()
 const newPipelinePresets = ref<Presets>({})
@@ -685,11 +654,7 @@ const onNewProjectCreation = async () => {
 }
 
 const onCreateProjectClick = () => {
-  if (hasMultipleProjectsBenefit.value) {
-    isNewProjectModalVisible.value = true
-  } else {
-    openUpgradeDialog()
-  }
+  isNewProjectModalVisible.value = true
 }
 
 const isRenameProjectModalVisible = ref(false)
@@ -731,43 +696,17 @@ const onNewFileCreation = async (
   }
 
   const projectId = activeProject.value.id
-  let pathOrConfigName = ''
-  const type: SaveLocation['type'] = isCloudProject.value ? 'pipelab-cloud' : 'internal'
-
-  if (type === 'internal') {
-    pathOrConfigName = `pipeline-${pipelineId}`
-  }
+  const pathOrConfigName = `pipeline-${pipelineId}`
 
   // update file store
   updateFileStore((state) => {
-    if (type === 'internal') {
-      state.pipelines.push({
-        lastModified: new Date().toISOString(),
-        configName: pathOrConfigName,
-        type: 'internal',
-        project: projectId,
-        id: pipelineId
-      })
-    } else if (type === 'pipelab-cloud') {
-      state.pipelines.push({
-        type: 'pipelab-cloud',
-        project: projectId,
-        id: pipelineId
-      })
-    } else {
-      state.pipelines.push({
-        lastModified: new Date().toISOString(),
-        path: pathOrConfigName,
-        summary: {
-          description: '',
-          name: newProjectName.value,
-          plugins: []
-        },
-        type: 'external',
-        project: projectId,
-        id: pipelineId
-      })
-    }
+    state.pipelines.push({
+      lastModified: new Date().toISOString(),
+      configName: pathOrConfigName,
+      type: 'internal',
+      project: projectId,
+      id: pipelineId
+    })
   })
 
   const updatedPreset: Preset = {
@@ -777,14 +716,10 @@ const onNewFileCreation = async (
   } satisfies Preset
 
   // write file
-  if (type === 'internal') {
-    await api.execute('config:save', {
-      config: pathOrConfigName,
-      data: JSON.stringify(updatedPreset)
-    })
-  } else if (type === 'pipelab-cloud') {
-    // TODO:
-  }
+  await api.execute('config:save', {
+    config: pathOrConfigName,
+    data: JSON.stringify(updatedPreset)
+  })
 
   if (updatedPreset.type === 'simple') {
     await router.push({
@@ -896,8 +831,7 @@ const menuItems = computed(() => [
     icon: 'mdi mdi-history',
     command: () => {
       if (selectedPipelineForMenu.value) viewProjectBuildHistory(selectedPipelineForMenu.value)
-    },
-    visible: hasBuildHistoryBenefit.value
+    }
   },
   {
     label: t('home.duplicate'),
@@ -1007,11 +941,6 @@ const migratePipeline = async (file: EnhancedFile) => {
 }
 
 const viewProjectBuildHistory = async (file: EnhancedFile) => {
-  if (!hasBuildHistoryBenefit) {
-    openUpgradeDialog()
-    return
-  }
-
   selectedPipelineId.value = file.id
   showBuildHistoryDialog.value = true
 }
@@ -1250,21 +1179,6 @@ onMounted(() => {
 .clickable-rows :deep(.p-datatable-tbody > tr:hover) {
   cursor: pointer;
   background-color: rgba(0, 0, 0, 0.05);
-}
-
-.icon-container {
-  position: relative;
-  display: inline-block;
-}
-
-.crown-icon {
-  position: absolute;
-  top: 0.1em;
-  right: 0.1em;
-  font-size: 0.6em;
-  background-color: gold;
-  border-radius: 50%;
-  padding: 2px;
 }
 
 .main-layout {

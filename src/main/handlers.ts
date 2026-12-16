@@ -8,7 +8,6 @@ import { handleActionExecute, handleConditionExecute } from './handler-func'
 import { useLogger } from '@@/logger'
 import { getDefaultAppSettingsMigrated, setupConfig } from './config'
 import { buildHistoryStorage } from './handlers/build-history'
-import { SubscriptionRequiredError } from '@@/subscription-errors'
 import { WebSocketEvent, WebSocketHandler, WebSocketSendFunction } from '@@/websocket.types'
 import { app, BrowserWindow, dialog } from 'electron'
 
@@ -73,20 +72,6 @@ export const registerIPCHandlers = () => {
   const { logger } = useLogger()
 
   logger().info('registering ipc handlers')
-
-  // Helper function to check build history authorization
-  const checkBuildHistoryAuthorization = async (event: WsEvent): Promise<boolean> => {
-    logger().info('AUTH BYPASS: Skipping auth verification for build history access')
-
-    // Always authorize for now - relying on frontend auth checks only
-    const isAuthorized = true
-
-    if (!isAuthorized) {
-      throw new SubscriptionRequiredError('build-history')
-    }
-
-    return true
-  }
 
   handle('dialog:showOpenDialog', async (event, { value, send }) => {
     const slash = (await import('slash')).default
@@ -453,10 +438,6 @@ export const registerIPCHandlers = () => {
     const { logger } = useLogger()
 
     try {
-      // Check authorization before allowing save
-      logger().info('AUTH BYPASS: Processing build-history:save request')
-      await checkBuildHistoryAuthorization(event)
-
       await buildHistoryStorage.save(value.entry)
       send({
         type: 'end',
@@ -467,19 +448,6 @@ export const registerIPCHandlers = () => {
       })
     } catch (error) {
       logger().error('Failed to save build history entry:', error)
-
-      // Handle subscription errors with user-friendly messages
-      if (error instanceof SubscriptionRequiredError) {
-        send({
-          type: 'end',
-          data: {
-            type: 'error',
-            ipcError: error.userMessage,
-            code: error.code
-          }
-        })
-        return
-      }
 
       send({
         type: 'end',
@@ -495,10 +463,6 @@ export const registerIPCHandlers = () => {
     const { logger } = useLogger()
 
     try {
-      // Check authorization before allowing access
-      logger().info('AUTH BYPASS: Processing build-history:get request')
-      await checkBuildHistoryAuthorization(event)
-
       const entry = await buildHistoryStorage.get(value.id)
       send({
         type: 'end',
@@ -509,19 +473,6 @@ export const registerIPCHandlers = () => {
       })
     } catch (error) {
       logger().error('Failed to get build history entry:', error)
-
-      // Handle subscription errors with user-friendly messages
-      if (error instanceof SubscriptionRequiredError) {
-        send({
-          type: 'end',
-          data: {
-            type: 'error',
-            ipcError: error.userMessage,
-            code: error.code
-          }
-        })
-        return
-      }
 
       send({
         type: 'end',
@@ -537,10 +488,6 @@ export const registerIPCHandlers = () => {
     const { logger } = useLogger()
 
     try {
-      // Check authorization before allowing access
-      logger().info('AUTH BYPASS: Processing build-history:get-all request')
-      await checkBuildHistoryAuthorization(event)
-
       // Simplified: get all entries, optionally filter by pipeline
       const allEntries = await buildHistoryStorage.getAll()
       const filteredEntries = value.query?.pipelineId
@@ -560,19 +507,6 @@ export const registerIPCHandlers = () => {
     } catch (error) {
       logger().error('Failed to get build history entries:', error)
 
-      // Handle subscription errors with user-friendly messages
-      if (error instanceof SubscriptionRequiredError) {
-        send({
-          type: 'end',
-          data: {
-            type: 'error',
-            ipcError: error.userMessage,
-            code: error.code
-          }
-        })
-        return
-      }
-
       send({
         type: 'end',
         data: {
@@ -587,9 +521,6 @@ export const registerIPCHandlers = () => {
     const { logger } = useLogger()
 
     try {
-      // Check authorization before allowing update
-      await checkBuildHistoryAuthorization(event)
-
       await buildHistoryStorage.update(value.id, value.updates)
       send({
         type: 'end',
@@ -600,19 +531,6 @@ export const registerIPCHandlers = () => {
       })
     } catch (error) {
       logger().error('Failed to update build history entry:', error)
-
-      // Handle subscription errors with user-friendly messages
-      if (error instanceof SubscriptionRequiredError) {
-        send({
-          type: 'end',
-          data: {
-            type: 'error',
-            ipcError: error.userMessage,
-            code: error.code
-          }
-        })
-        return
-      }
 
       send({
         type: 'end',
@@ -628,9 +546,6 @@ export const registerIPCHandlers = () => {
     const { logger } = useLogger()
 
     try {
-      // Check authorization before allowing deletion
-      await checkBuildHistoryAuthorization(event)
-
       await buildHistoryStorage.delete(value.id)
       send({
         type: 'end',
@@ -641,19 +556,6 @@ export const registerIPCHandlers = () => {
       })
     } catch (error) {
       logger().error('Failed to delete build history entry:', error)
-
-      // Handle subscription errors with user-friendly messages
-      if (error instanceof SubscriptionRequiredError) {
-        send({
-          type: 'end',
-          data: {
-            type: 'error',
-            ipcError: error.userMessage,
-            code: error.code
-          }
-        })
-        return
-      }
 
       send({
         type: 'end',
@@ -670,7 +572,6 @@ export const registerIPCHandlers = () => {
 
     try {
       // Check authorization before allowing clear operation
-      await checkBuildHistoryAuthorization(event)
 
       await buildHistoryStorage.clear()
       send({
@@ -682,19 +583,6 @@ export const registerIPCHandlers = () => {
       })
     } catch (error) {
       logger().error('Failed to clear build history:', error)
-
-      // Handle subscription errors with user-friendly messages
-      if (error instanceof SubscriptionRequiredError) {
-        send({
-          type: 'end',
-          data: {
-            type: 'error',
-            ipcError: error.userMessage,
-            code: error.code
-          }
-        })
-        return
-      }
 
       send({
         type: 'end',
@@ -711,7 +599,6 @@ export const registerIPCHandlers = () => {
 
     try {
       // Check authorization before allowing access to storage info
-      await checkBuildHistoryAuthorization(event)
 
       const info = await buildHistoryStorage.getStorageInfo()
       send({
@@ -723,19 +610,6 @@ export const registerIPCHandlers = () => {
       })
     } catch (error) {
       logger().error('Failed to get build history storage info:', error)
-
-      // Handle subscription errors with user-friendly messages
-      if (error instanceof SubscriptionRequiredError) {
-        send({
-          type: 'end',
-          data: {
-            type: 'error',
-            ipcError: error.userMessage,
-            code: error.code
-          }
-        })
-        return
-      }
 
       send({
         type: 'end',

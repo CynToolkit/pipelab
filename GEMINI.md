@@ -18,7 +18,6 @@ The project is an Electron-based application built with Vue 3 and TypeScript.
 - **UI Library**: [PrimeVue v4](https://primevue.org/) with Tailwind/PrimeFlex
 - **State Management**: [Pinia](https://pinia.vuejs.org/)
 - **Build Tool**: [Vite](https://vitejs.dev/) with [Electron Forge](https://www.electronforge.io/)
-- **Database/Backend**: [Supabase](https://supabase.com/)
 - **Testing**: [Vitest](https://vitest.dev/) (Unit), [Playwright](https://playwright.dev/) (E2E)
 - **Analytics/Monitoring**: [PostHog](https://posthog.com/), [Sentry](https://sentry.io/)
 
@@ -61,7 +60,6 @@ The project uses `pnpm` as its package manager.
 
 - **Adding a new Node/Block**: Investigate `src/shared/model.ts` and how nodes are registered in the core engine.
 - **Modifying the UI**: Most views are located in `src/renderer/pages/` or `src/renderer/components/`.
-- **Database Changes**: Update Supabase types using `pnpm supa:types` after modifying the remote schema.
 - **Releases**:
   1. `pnpm changeset` to document changes.
   2. `pnpm changeset version` to bump versions.
