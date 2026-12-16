@@ -1,1 +1,5 @@
-LS0tCiJAcGlwZWxhYi9hcHAiOiBtaW5vcgotLS0KClBpcGVsYWIgdjEgaXMgbm93IGZyZWUgYW5kIHdvcmtzIHdpdGhvdXQgYW4gYWNjb3VudC4gU3VwYWJhc2UgYXV0aGVudGljYXRpb24gYW5kIHRoZSBQb2xhciBzdWJzY3JpcHRpb24gaW50ZWdyYXRpb24gYXJlIHJlbW92ZWQ6IGJ1aWxkIGhpc3RvcnksIG11bHRpcGxlIHByb2plY3RzIGFuZCBldmVyeSBwcmV2aW91c2x5IHByZW1pdW0tZ2F0ZWQgZmVhdHVyZSBhcmUgYXZhaWxhYmxlIHRvIGV2ZXJ5b25lLCB3aXRoIG5vIHNpZ24taW4gYW5kIG5vIGJpbGxpbmcgY2FsbHMgYXQgc3RhcnR1cC4K
+---
+"@pipelab/app": minor
+---
+
+Pipelab v1 is now free and works without an account. Supabase authentication and the Polar subscription integration are removed: build history, multiple projects and every previously premium-gated feature are available to everyone, with no sign-in and no billing calls at startup.
